@@ -1,0 +1,242 @@
+﻿# 🎓 Dự đoán sinh viên có nguy cơ trượt môn bằng Machine Learning
+
+## 📌 Giới thiệu dự án
+Dự án này nhằm xây dựng mô hình **dự đoán sinh viên có nguy cơ trượt môn** dựa trên dữ liệu học tập và hành vi học tập của sinh viên.  
+Ba mô hình Machine Learning được sử dụng và so sánh hiệu suất gồm:
+
+- **Logistic Regression**
+- **Decision Tree**
+- **Random Forest**
+
+Mục tiêu là tìm ra mô hình phù hợp nhất để xây dựng **hệ thống cảnh báo sớm** trong giáo dục.
+
+---
+
+## 🎯 Bài toán
+Với các thông tin liên quan đến sinh viên (điểm số, thời gian học, số lần vắng học, tiền sử trượt môn, …), mô hình sẽ dự đoán sinh viên:
+- **Đậu môn (1)**
+- **Trượt môn (0)**
+
+Việc phát hiện sớm giúp giảng viên và nhà trường có biện pháp hỗ trợ kịp thời.
+
+---
+
+## 📊 Dữ liệu
+- **Nguồn**: Kaggle - Student Performace Analysis
+- **File**: `student-mat.csv`
+- **Số lượng mẫu**: 5000 sinh viên
+
+### 🎯 Nhãn (Label)
+- `Trượt (0)` nếu Final_Percentage < 50.0
+- `Đậu (1)` nếu Final_Percentage ≥ 50.0
+
+### 📌 Một số đặc trưng sử dụng
+- Số giờ học mỗi ngày
+- Tỷ lệ chuyên cần
+- Điểm số trung bình của năm học trước đó.
+- Các yếu tố gia đình và trường học
+
+---
+
+## 🧠 Các mô hình Machine Learning
+
+| Mô hình | Vai trò |
+|------|--------|
+| Logistic Regression | Mô hình baseline |
+| Decision Tree | Dễ giải thích, trực quan |
+| Random Forest | Hiệu suất cao, ổn định |
+
+---
+
+## 📈 Đánh giá mô hình
+Các mô hình được đánh giá bằng các chỉ số:
+
+- **Accuracy**
+- **Recall (lớp Trượt)** ⭐
+- **F1-score**
+
+> Recall được ưu tiên vì mục tiêu chính là **phát hiện sinh viên có nguy cơ trượt môn**, hạn chế bỏ sót.
+
+---
+
+## 📁 Cấu trúc thư mục
+
+```text
+student-failure-prediction/
+│
+├── data/
+│   ├── raw/            # Dữ liệu gốc
+│   └── processed/      # Dữ liệu đã xử lý
+│
+├── src/
+│   ├── data_preprocessing.py         # Đọc, làm sạch, chuẩn hoá, tách train/test
+│   ├── feature_engineering.py        # Sinh đặc trưng, mã hoá, scale dữ liệu
+│   ├── train_logistic.py            # Huấn luyện mô hình Logistic Regression
+│   ├── train_decision_tree.py       # Huấn luyện mô hình Decision Tree
+│   ├── train_random_forest.py       # Huấn luyện mô hình Random Forest
+│   ├── evaluate.py                  # Đánh giá các mô hình, tính metric
+│   └── utils.py                     # Hàm tiện ích (load/save model, logging, ...)
+│
+├── models/             # Lưu mô hình đã huấn luyện (.pkl, .joblib)
+├── results/
+│   └── metrics.csv     # Kết quả đánh giá các mô hình
+│
+├── notebooks/          # Jupyter Notebook cho EDA, phân tích dữ liệu
+├── reports/            # Báo cáo tổng hợp (PDF, HTML, Markdown)
+│
+├── main.py             # Điểm vào: gọi tuần tự các bước pipeline
+├── requirements.txt    # Danh sách thư viện phụ thuộc
+└── README.md          # Tài liệu này
+
+```
+
+##  Cài đặt môi trường
+
+### Yêu cầu hệ thống
+- Python 3.8 trở lên
+- pip hoặc conda quản lý gói
+- Môi trường ảo (venv/conda) được khuyến khích
+
+### Các bước cài đặt
+
+**1. Clone/tải dự án:**
+```bash
+git clone https://github.com/PhucAnh0502/student-failure-prediction.git
+cd student-failure-prediction
+```
+
+**2. Tạo môi trường ảo:**
+
+Windows (venv):
+```powershell
+python -m venv venv
+.\venv\Scripts\activate
+```
+
+Linux/Mac (venv):
+```bash
+python3 -m venv venv
+source venv/bin/activate
+```
+
+Hoặc dùng Conda:
+```bash
+conda create -n student-failure python=3.10
+conda activate student-failure
+```
+
+**3. Cài đặt thư viện:**
+```bash
+pip install -r requirements.txt
+```
+
+Nếu chưa có requirements.txt, cài từng thư viện:
+```bash
+pip install pandas numpy scikit-learn matplotlib seaborn jupyter scipy
+```
+
+---
+
+##  Hướng dẫn chạy dự án
+
+### Cách 1: Chạy toàn bộ pipeline (Khuyến khích)
+Chạy file main.py để tự động thực hiện tất cả các bước:
+```bash
+python main.py
+```
+
+### Cách 2: Chạy từng bước riêng lẻ
+
+**Bước 1 - Tiền xử lý dữ liệu:**
+```bash
+python src/data_preprocessing.py
+```
+- Đọc CSV từ data/raw/
+- Làm sạch, chuẩn hoá dữ liệu
+- Tách train/test
+- Lưu vào data/processed/
+
+**Bước 2 - Kỹ thuật đặc trưng (tuỳ chọn):**
+```bash
+python src/feature_engineering.py
+```
+- Sinh đặc trưng mới
+- Mã hoá biến phân loại
+- Chuẩn hoá/scale giá trị
+
+**Bước 3 - Huấn luyện mô hình:**
+```bash
+# Logistic Regression
+python src/train_logistic.py
+
+# Decision Tree
+python src/train_decision_tree.py
+
+# Random Forest
+python src/train_random_forest.py
+```
+Mỗi mô hình lưu vào thư mục models/
+
+**Bước 4 - Đánh giá:**
+```bash
+python src/evaluate.py
+```
+- Tính Accuracy, Precision, Recall, F1-score, ROC-AUC
+- Xuất kết quả vào results/metrics.csv
+
+### Cách 3: Phân tích dữ liệu (EDA)
+```bash
+jupyter notebook notebooks/exploratory_data_analysis.ipynb
+```
+
+---
+
+##  Xem kết quả
+
+**File kết quả mô hình:**
+```bash
+# Windows
+notepad results\metrics.csv
+
+# Linux/Mac
+cat results/metrics.csv
+```
+
+**Danh sách mô hình đã lưu:**
+```bash
+# Windows
+dir models
+
+# Linux/Mac
+ls -la models/
+```
+
+---
+
+##  Tuỳ chỉnh tham số
+
+Chỉnh sửa siêu tham số trong các file:
+- train_logistic.py: C, max_iter, solver
+- train_decision_tree.py: max_depth, min_samples_split
+- train_random_forest.py: n_estimators, max_depth
+
+Sau đó chạy lại các file tương ứng.
+
+---
+
+##  Gỡ lỗi thường gặp
+
+| Lỗi | Giải pháp |
+|-----|----------|
+| ModuleNotFoundError: pandas | pip install pandas |
+| Dữ liệu raw không tìm thấy | Thêm CSV vào data/raw/ |
+| Dữ liệu processed không tìm thấy | Chạy python src/data_preprocessing.py |
+| Jupyter không tìm thấy | pip install jupyter |
+
+---
+
+##  Lưu ý
+- Lần chạy đầu mất thời gian (đặc biệt Random Forest)
+- Có thể thay dữ liệu trong data/raw/ và chạy lại
+- Kiểm tra log để theo dõi tiến trình
+- Luôn dùng môi trường ảo để tránh xung đột thư viện
